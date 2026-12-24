@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>경희대학교 정시 반영비율과 컷</title>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #5c6774;
+      --line: #d9e0e7;
+      --paper: #f3f6f4;
+      --card: #ffffff;
+      --konkuk: #0d6b4c;
+      --snu: #16324f;
+      --yonsei: #1d4e89;
+      --sejong: #8d2433;
+      --kaist: #0e6e73;
+      --khu: #7a2340;
+      --gist: #4c3d8f;
+      --postech: #b45309;
+      --amber: #8a5a12;
+      --amber-bg: #f8f1e4;
+      --change: #9a3412;
+      --change-bg: #fff1e8;
+      --cut: #1d4e89;
+      --cut-bg: #e7eefc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.55;
+    }
+
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+    header.hero {
+      background: #16324f;
+      color: #f4f8fb;
+      padding: 34px 0 26px;
+    }
+    .kicker {
+      margin: 0 0 8px;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      color: #c5d7e8;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 36px); line-height: 1.25; }
+    .lead { margin: 0; max-width: 820px; color: #d5e4f0; font-size: 15px; }
+
+    .notice {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      background: var(--amber-bg);
+      color: #5c4314;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    main { padding: 28px 0 56px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    .note { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 22px;
+    }
+    .jump a {
+      color: #16324f;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .scroll-hint { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eef3f7; color: #24384a; font-weight: 700; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr[data-target] { cursor: pointer; }
+    tbody tr[data-target]:hover { background: #f4f8fb; }
+    tr.school-start td { border-top: 2px solid #c5d0da; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.changed { background: var(--change-bg); color: var(--change); }
+    .badge.pending { background: var(--amber-bg); color: var(--amber); }
+    .badge.none { background: #eef1f4; color: #4b5563; }
+
+    .school { margin-top: 36px; }
+    .school > h2 { padding-bottom: 8px; border-bottom: 3px solid currentColor; }
+    .shared, .unit {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 6px solid #16324f;
+      border-radius: 16px;
+      padding: 18px 18px 8px;
+    }
+    .unit-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .year {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #f8fafb;
+    }
+    .year h4 { margin: 0 0 8px; font-size: 14px; }
+    .year p { margin: 0 0 6px; font-size: 14px; }
+    .year ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+
+    .diff {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      background: var(--change-bg);
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .diff strong { color: var(--change); }
+
+    .cut {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      background: var(--cut-bg);
+      border-radius: 12px;
+    }
+    .cut h4 { margin: 0 0 6px; color: var(--cut); font-size: 14px; }
+    .cut p { margin: 0 0 8px; font-size: 14px; }
+
+    .changed-cell { background: #fff7f2; font-weight: 700; }
+    footer { padding: 0 0 36px; color: var(--muted); font-size: 13px; }
+
+    .snu { color: var(--snu); }
+    .yonsei { color: var(--yonsei); }
+    .konkuk { color: var(--konkuk); }
+    .sejong { color: var(--sejong); }
+    .khu { color: var(--khu); }
+    .kaist { color: var(--kaist); }
+    .gist { color: var(--gist); }
+    .postech { color: var(--postech); }
+    .school.snu .shared, .school.snu .unit { border-left-color: var(--snu); }
+    .school.yonsei .shared, .school.yonsei .unit { border-left-color: var(--yonsei); }
+    .school.konkuk .shared, .school.konkuk .unit { border-left-color: var(--konkuk); }
+    .school.sejong .shared, .school.sejong .unit { border-left-color: var(--sejong); }
+    .school.khu .shared, .school.khu .unit { border-left-color: var(--khu); }
+    .school.kaist .shared, .school.gist .shared, .school.postech .shared { border-left-color: currentColor; }
+    .school.snu .year h4 { color: var(--snu); }
+    .school.yonsei .year h4 { color: var(--yonsei); }
+    .school.konkuk .year h4 { color: var(--konkuk); }
+    .school.sejong .year h4 { color: var(--sejong); }
+    .school.khu .year h4 { color: var(--khu); }
+
+    @media (max-width: 760px) {
+      .compare { grid-template-columns: 1fr; }
+      th, td { padding: 8px; }
+      .overview table { min-width: 980px; }
+      .scroll-hint { display: block; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+    }
+  
+    header.hero a.back { color: #e7f0f6; font-size: 14px; }
+
+    header.hero { background: #7a2340; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">정시 반영비율 · 컷</p>
+      <h1>경희대학교 정시</h1>
+      <p class="lead"><a class="back" href="aerospace-2028-admissions.html#khu">대학 목록으로</a></p>
+      <p class="notice">2026년 12월 22일 기준이다. 2027학년도 정시 실적 컷은 아직 없다. 아래 컷은 2026학년도 최종등록자 결과다. 2027학년도 반영방법은 정시모집요강 또는 시행계획, 2028학년도 반영방법은 입학전형 시행계획이다. 2028학년도 확정 모집요강은 아직 나오지 않았다.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>한눈에 보기</h2>
+    <p class="note">행을 누르면 아래 상세로 이동한다. 컷은 최종등록자 70% 위치의 수능 환산점수다. 70%가 50%보다 합격선에 가깝다. 경희대 컷은 600점 만점이다.</p>
+    <p class="scroll-hint">표를 옆으로 밀면 2028 정시, 반영 차이, 컷을 볼 수 있다.</p>
+    <div class="table-wrap overview">
+      <table>
+        <thead>
+          <tr>
+            <th>모집단위</th>
+            <th>2027 정시</th>
+            <th>2028 정시</th>
+            <th>반영 차이</th>
+            <th class="num">2026 70% 컷</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr class="school-start" data-target="khu-mech" tabindex="0">
+            <td>기계공학부</td>
+            <td>나군 일반 69명<br />수능 100</td>
+            <td>나군 일반 67명<br />수능·학생부형 47 + 수능형 20</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">389.87<br />600점</td>
+          </tr>
+<tr data-target="khu-space" tabindex="0">
+            <td>우주과학과</td>
+            <td>나군 일반 20명<br />수능 100</td>
+            <td>나군 일반 19명<br />수능·학생부형 13 + 수능형 6</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">388.06<br />600점</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <section class="school khu" id="khu">
+      <h2>경희대학교</h2>
+      <p class="note">기계공학부와 우주과학과는 둘 다 나군 자연계열이다. 2027학년도 수능 반영은 같고, 2028학년도에는 수능·학생부형과 수능형으로 나뉜다.</p>
+
+      <section class="shared" id="khu-method">
+        <h3>공통 반영방법</h3>
+        <div class="compare">
+          <div class="year">
+            <h4>2027학년도 정시모집요강</h4>
+            <ul>
+              <li>수능 100%, 만점 600점</li>
+              <li>자연 국어 25 · 수학 40 · 탐구 2과목 35</li>
+              <li>국어·수학은 표준점수, 탐구는 백분위변환표준점수</li>
+              <li>자연계열 과학탐구 응시자는 변환표준점수에 과목당 4점 가산</li>
+              <li>영어 1~2등급 만점, 3등급 −2. 한국사 1~4등급 만점, 5등급 −2</li>
+            </ul>
+          </div>
+          <div class="year">
+            <h4>2028학년도 시행계획</h4>
+            <ul>
+              <li>수능·학생부형: 수능 90% + 학생부 교과·비교과 10%, 만점 1,000점</li>
+              <li>수능형: 수능 100%, 만점 600점</li>
+              <li>자연 국어 30 · 수학 40 · 통합사회 10 · 통합과학 20</li>
+              <li>수능·학생부형 자연만 학생부 이수 가산 최대 8점. 수능형은 가산 없음</li>
+              <li>영어·한국사 반영은 시행계획 비교표에서 2027학년도와 같이 ○로 표시된다</li>
+            </ul>
+          </div>
+        </div>
+        <div class="diff">
+          <strong>공통으로 달라지는 점</strong>
+          <p>일반전형이 수능 100% 하나에서 수능·학생부형과 수능형으로 나뉜다. 탐구는 사회·과학 2과목 35%에서 통합사회 10%와 통합과학 20%로 바뀐다. 국어 비율은 25%에서 30%로 바뀐다. 2027학년도 과학탐구 과목당 4점 가산은 2028학년도 수능형에는 없고, 수능·학생부형 자연에는 학생부 이수 가산이 생긴다. 2026학년도 컷은 600점 수능 100% 기준이다.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>항목</th><th>2027</th><th>2028</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>전형요소</td><td>수능 100%</td><td class="changed-cell">수능·학생부형 90+10, 수능형 100</td></tr>
+              <tr><td>탐구</td><td>2과목 35%</td><td class="changed-cell">통합사회 10% · 통합과학 20%</td></tr>
+              <tr><td>국어</td><td>25%</td><td class="changed-cell">30%</td></tr>
+              <tr><td>수학</td><td>40%</td><td>40%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <h3>과별 정시 컷</h3>
+      <p class="note"><span class="badge pending">2027 실적 없음</span> 아래는 어디가 2026학년도 나군 수능위주전형 최종등록자 기준이다. 만점은 600점이다.</p>
+
+      <section class="unit" id="khu-mech">
+        <div class="unit-head">
+          <div>
+            <h3>기계공학부</h3>
+            <p class="note">국제캠퍼스. 입학 뒤 기계공학전공, 지능로봇공학전공, 항공우주모빌리티전공 중에서 고른다. 2027학년도 나군 일반 69명, 기회균형 농어촌 6 · 수급자 4 · 특성화 2. 2028학년도 나군 일반은 수능·학생부형 47명과 수능형 20명이고, 기회균형은 농어촌 6 · 수급자 4 · 특성화 2다.</p>
+          </div>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도 나군 일반</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>모집</th><th>경쟁률</th><th>충원</th><th class="num">50% 환산</th><th class="num">70% 환산</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>최초 67명</td><td>4.4:1</td><td>72명</td><td class="num">390.3</td><td class="num">389.87</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:10px;">70% 학생: 국어 92, 수학 88, 탐구 95와 93, 평균 91, 영어 3등급, 한국사 2등급. 2027학년도 모집인원 69명과 2026학년도 실제 선발 67명은 이월 반영 전후 차이로 읽는다.</p>
+        </div>
+      </section>
+
+      <section class="unit" id="khu-space">
+        <div class="unit-head">
+          <div>
+            <h3>우주과학과</h3>
+            <p class="note">2027학년도 나군 일반 20명, 농어촌 2명. 2028학년도 나군 일반은 수능·학생부형 13명과 수능형 6명이고, 농어촌 2명이다. 수능 반영은 기계공학부와 같다.</p>
+          </div>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도 나군 일반</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>모집</th><th>경쟁률</th><th>충원</th><th class="num">50% 환산</th><th class="num">70% 환산</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>최초 19명</td><td>6.58:1</td><td>11명</td><td class="num">388.48</td><td class="num">388.06</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:10px;">70% 학생: 국어 83, 수학 88, 탐구 99와 95, 평균 89, 영어 3등급, 한국사 2등급. 농어촌 2명은 모집인원 3명 이하라 성적이 공개되지 않았다.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><a href="aerospace-2028-admissions.html#khu">대학 목록으로</a></p>
+    <p>출처: 각 대학 2027학년도 정시모집요강 또는 시행계획, 2028학년도 입학전형 시행계획, 2026학년도 공식 입시결과와 대입정보포털 어디가. 2027학년도 정시 실적은 아직 없다.</p>
+  </footer>
+  <script>
+    document.querySelectorAll("tr[data-target]").forEach((row) => {
+      const go = () => {
+        const target = document.getElementById(row.dataset.target);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      row.addEventListener("click", go);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          go();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

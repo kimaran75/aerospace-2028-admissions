@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>세종대학교 정시 반영비율과 컷</title>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #5c6774;
+      --line: #d9e0e7;
+      --paper: #f3f6f4;
+      --card: #ffffff;
+      --konkuk: #0d6b4c;
+      --snu: #16324f;
+      --yonsei: #1d4e89;
+      --sejong: #8d2433;
+      --kaist: #0e6e73;
+      --khu: #7a2340;
+      --gist: #4c3d8f;
+      --postech: #b45309;
+      --amber: #8a5a12;
+      --amber-bg: #f8f1e4;
+      --change: #9a3412;
+      --change-bg: #fff1e8;
+      --cut: #1d4e89;
+      --cut-bg: #e7eefc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.55;
+    }
+
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+    header.hero {
+      background: #16324f;
+      color: #f4f8fb;
+      padding: 34px 0 26px;
+    }
+    .kicker {
+      margin: 0 0 8px;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      color: #c5d7e8;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 36px); line-height: 1.25; }
+    .lead { margin: 0; max-width: 820px; color: #d5e4f0; font-size: 15px; }
+
+    .notice {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      background: var(--amber-bg);
+      color: #5c4314;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    main { padding: 28px 0 56px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    .note { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 22px;
+    }
+    .jump a {
+      color: #16324f;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .scroll-hint { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eef3f7; color: #24384a; font-weight: 700; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr[data-target] { cursor: pointer; }
+    tbody tr[data-target]:hover { background: #f4f8fb; }
+    tr.school-start td { border-top: 2px solid #c5d0da; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.changed { background: var(--change-bg); color: var(--change); }
+    .badge.pending { background: var(--amber-bg); color: var(--amber); }
+    .badge.none { background: #eef1f4; color: #4b5563; }
+
+    .school { margin-top: 36px; }
+    .school > h2 { padding-bottom: 8px; border-bottom: 3px solid currentColor; }
+    .shared, .unit {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 6px solid #16324f;
+      border-radius: 16px;
+      padding: 18px 18px 8px;
+    }
+    .unit-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .year {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #f8fafb;
+    }
+    .year h4 { margin: 0 0 8px; font-size: 14px; }
+    .year p { margin: 0 0 6px; font-size: 14px; }
+    .year ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+
+    .diff {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      background: var(--change-bg);
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .diff strong { color: var(--change); }
+
+    .cut {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      background: var(--cut-bg);
+      border-radius: 12px;
+    }
+    .cut h4 { margin: 0 0 6px; color: var(--cut); font-size: 14px; }
+    .cut p { margin: 0 0 8px; font-size: 14px; }
+
+    .changed-cell { background: #fff7f2; font-weight: 700; }
+    footer { padding: 0 0 36px; color: var(--muted); font-size: 13px; }
+
+    .snu { color: var(--snu); }
+    .yonsei { color: var(--yonsei); }
+    .konkuk { color: var(--konkuk); }
+    .sejong { color: var(--sejong); }
+    .khu { color: var(--khu); }
+    .kaist { color: var(--kaist); }
+    .gist { color: var(--gist); }
+    .postech { color: var(--postech); }
+    .school.snu .shared, .school.snu .unit { border-left-color: var(--snu); }
+    .school.yonsei .shared, .school.yonsei .unit { border-left-color: var(--yonsei); }
+    .school.konkuk .shared, .school.konkuk .unit { border-left-color: var(--konkuk); }
+    .school.sejong .shared, .school.sejong .unit { border-left-color: var(--sejong); }
+    .school.khu .shared, .school.khu .unit { border-left-color: var(--khu); }
+    .school.kaist .shared, .school.gist .shared, .school.postech .shared { border-left-color: currentColor; }
+    .school.snu .year h4 { color: var(--snu); }
+    .school.yonsei .year h4 { color: var(--yonsei); }
+    .school.konkuk .year h4 { color: var(--konkuk); }
+    .school.sejong .year h4 { color: var(--sejong); }
+    .school.khu .year h4 { color: var(--khu); }
+
+    @media (max-width: 760px) {
+      .compare { grid-template-columns: 1fr; }
+      th, td { padding: 8px; }
+      .overview table { min-width: 980px; }
+      .scroll-hint { display: block; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+    }
+  
+    header.hero a.back { color: #e7f0f6; font-size: 14px; }
+
+    header.hero { background: #8d2433; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">정시 반영비율 · 컷</p>
+      <h1>세종대학교 정시</h1>
+      <p class="lead"><a class="back" href="aerospace-2028-admissions.html#sejong">대학 목록으로</a></p>
+      <p class="notice">2026년 12월 22일 기준이다. 2027학년도 정시 실적 컷은 아직 없다. 아래 컷은 2026학년도 최종등록자 결과다. 2027학년도 반영방법은 정시모집요강 또는 시행계획, 2028학년도 반영방법은 입학전형 시행계획이다. 2028학년도 확정 모집요강은 아직 나오지 않았다.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>한눈에 보기</h2>
+    <p class="note">행을 누르면 아래 상세로 이동한다. 컷은 최종등록자 70% 위치의 수능 환산점수다. 70%가 50%보다 합격선에 가깝다. 세종대 학과 컷은 1,000점 만점이다. 우주항공공학전공과 물리천문학과는 2026학년도 학과 단위 일반 모집이 없었다.</p>
+    <p class="scroll-hint">표를 옆으로 밀면 2028 정시, 반영 차이, 컷을 볼 수 있다.</p>
+    <div class="table-wrap overview">
+      <table>
+        <thead>
+          <tr>
+            <th>모집단위</th>
+            <th>2027 정시</th>
+            <th>2028 정시</th>
+            <th>반영 차이</th>
+            <th class="num">2026 70% 컷</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr class="school-start" data-target="sejong-aero" tabindex="0">
+            <td>우주항공공학전공</td>
+            <td>일반 7명<br />수능 100</td>
+            <td>가군 융합형 5명<br />수능 90 + 교과정성 10</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">학과 컷 없음<br />공과계열 708.22</td>
+          </tr>
+<tr data-target="sejong-drone" tabindex="0">
+            <td>지능형드론융합전공</td>
+            <td>일반 27명<br />수능 100</td>
+            <td>가군 융합형 26명<br />수능 90 + 교과정성 10</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">707.56</td>
+          </tr>
+<tr data-target="sejong-pilot" tabindex="0">
+            <td>항공시스템공학전공</td>
+            <td>가군 특별 2명<br />수능 100 + 공군전형</td>
+            <td>가군 특별 2명<br />수능 100 + 공군전형</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">694.31</td>
+          </tr>
+<tr data-target="sejong-astro" tabindex="0">
+            <td>물리천문학과</td>
+            <td>일반 5명<br />수능 100</td>
+            <td>가군 융합형 5명<br />수능 90 + 교과정성 10</td>
+            <td><span class="badge changed">다름</span></td>
+            <td class="num">학과 컷 없음<br />자연생명계열 713.53</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <section class="school sejong" id="sejong">
+      <h2>세종대학교</h2>
+      <p class="note">우주항공공학전공, 지능형드론융합전공, 물리천문학과는 2027학년도 일반학생 전형이 수능 100%다. 2028학년도에는 학과 모집단위가 융합형으로 바뀐다. 항공시스템공학전공은 공군 계약 특별전형이다.</p>
+
+      <section class="shared" id="sejong-method">
+        <h3>공통 반영방법</h3>
+        <p class="note">2027학년도 자연계열 일반학생의 수능 비율은 같다. 가산점만 단과에 따라 다르다. 2028학년도 융합형 비율도 학과 모집단위끼리 같다.</p>
+        <div class="compare">
+          <div class="year">
+            <h4>2027학년도 정시모집요강 · 일반학생</h4>
+            <ul>
+              <li>수능 100%, 만점 1,000점</li>
+              <li>자연 국어 20 · 수학 35 · 영어 20 · 탐구 2과목 25</li>
+              <li>국어·수학은 표준점수, 영어는 등급, 탐구는 변환표준점수</li>
+              <li>한국사 1~3등급 10점, 4등급부터 0.2점씩 줄어듦</li>
+            </ul>
+          </div>
+          <div class="year">
+            <h4>2028학년도 시행계획 · 융합형</h4>
+            <ul>
+              <li>학과 모집단위는 수능 90% + 학생부교과 정성 10%</li>
+              <li>자연 융합형 국어 20 · 수학 35 · 영어 20 · 사회 10 · 과학 15</li>
+              <li>국어·수학·탐구는 표준점수. 수학·과학탐구 가산점은 폐지</li>
+              <li>계열 모집단위는 수능형 수능 100%로 따로 둔다</li>
+            </ul>
+          </div>
+        </div>
+        <div class="diff">
+          <strong>공통으로 달라지는 점</strong>
+          <p>학과 단위 일반 모집은 수능 100%에서 수능 90%와 학생부교과 정성 10%로 바뀐다. 탐구는 2과목 25%에서 사회 10%와 과학 15%로 나뉘고, 탐구 지표는 변환표준점수에서 표준점수로 바뀐다. 2027학년도 자연계열 수학·과학탐구 가산점은 2028학년도에 없어진다.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>항목</th><th>2027 일반학생</th><th>2028 융합형</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>전형요소</td><td>수능 100%</td><td class="changed-cell">수능 90% + 교과정성 10%</td></tr>
+              <tr><td>탐구</td><td>2과목 25%</td><td class="changed-cell">사회 10% · 과학 15%</td></tr>
+              <tr><td>탐구 지표</td><td>변환표준점수</td><td class="changed-cell">표준점수</td></tr>
+              <tr><td>가산점</td><td>수학·과학탐구 가산</td><td class="changed-cell">폐지</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="diff">
+          <strong>과별로 다른 점</strong>
+          <p>2027학년도 가산점은 물리천문학과가 수학 반영점수의 5%와 과학탐구 1과목당 탐구 반영점수의 5%다. 우주항공공학전공과 지능형드론융합전공은 수학 3%, 과학탐구 과목당 3%다. 항공시스템공학전공은 이 가산점 대상에서 빠지고, 2028학년도에도 수능 100%와 공군전형을 유지한다.</p>
+        </div>
+      </section>
+
+      <h3>과별 정시 컷</h3>
+      <p class="note"><span class="badge pending">2027 실적 없음</span> 만점은 1,000점이다. 우주항공공학전공과 물리천문학과는 2026학년도 어디가에 학과 단위 일반 모집인원이 없다고 나온다. 그해에는 공과계열과 자연생명계열로 모집했다.</p>
+
+      <section class="unit" id="sejong-aero">
+        <div class="unit-head">
+          <div>
+            <h3>우주항공공학전공</h3>
+            <p class="note">2027학년도 정시요강 일반 7명. 2028학년도 시행계획 가군 융합형 5명. 2027학년도 요강의 계열 안내는 공과계열 선택 전공에 이 전공을 넣는다.</p>
+          </div>
+          <span class="badge changed">전형요소 다름</span>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도</h4>
+          <p>어디가 우주항공공학전공 2026학년도 일반학생 전형은 모집인원 없음이다. 같은 해 공과계열 나군 일반학생은 최초 170명, 경쟁률 4.03:1, 충원 123명, 50% 709.28, 70% 708.22다. 이 계열 컷은 우주항공공학전공만의 컷이 아니다.</p>
+        </div>
+      </section>
+
+      <section class="unit" id="sejong-drone">
+        <div class="unit-head">
+          <div>
+            <h3>지능형드론융합전공</h3>
+            <p class="note">2027학년도 정시요강 일반 27명, 농어촌 4명. 2028학년도 시행계획 가군 융합형 26명, 농어촌 7명. 2026학년도 결과는 가군이다.</p>
+          </div>
+          <span class="badge changed">전형요소 다름</span>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도 가군 일반학생</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>모집</th><th>경쟁률</th><th>충원</th><th class="num">50% 환산</th><th class="num">70% 환산</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>최초 30명 + 이월 1명</td><td>6.71:1</td><td>34명</td><td class="num">708.15</td><td class="num">707.56</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:10px;">70% 학생: 국어 84, 수학 84, 탐구 86과 85, 평균 85, 영어 1등급, 한국사 3등급. 어디가와 세종대 상담자료의 50%·70% 환산이 같다. 2026학년도 전형은 수능 100%였다.</p>
+        </div>
+      </section>
+
+      <section class="unit" id="sejong-pilot">
+        <div class="unit-head">
+          <div>
+            <h3>항공시스템공학전공</h3>
+            <p class="note">가군 공군 계약, 정원외 2명. 2027·2028학년도 모두 1단계 수능 100% 5배수, 2단계 1단계 성적 100%와 공군전형 합·불이다. 수능 비율은 자연계열과 같고, 2027학년도 수학·과학탐구 가산점 대상에서는 빠진다. 2028학년도는 가산점이 없고 탐구 지표가 표준점수로 바뀐다.</p>
+          </div>
+          <span class="badge changed">탐구 지표 다름</span>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도 가군 항공시스템공학 특별전형</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>모집</th><th>경쟁률</th><th>충원</th><th class="num">50% 환산</th><th class="num">70% 환산</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>이월 4명</td><td>3.25:1</td><td>3명</td><td class="num">701.21</td><td class="num">694.31</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:10px;">70% 학생: 국어 77, 수학 84, 탐구 98과 95, 평균 86, 영어 3등급. 어디가 항공시스템공학전공 2026학년도 입시결과다. 상담자료의 남학생 행과 50%·70%가 같다.</p>
+        </div>
+      </section>
+
+      <section class="unit" id="sejong-astro">
+        <div class="unit-head">
+          <div>
+            <h3>물리천문학과</h3>
+            <p class="note">2027학년도 정시요강 일반 5명. 2028학년도 시행계획 가군 융합형 5명. 2027학년도 요강의 계열 안내는 자연생명계열 선택 전공에 물리천문학과를 넣는다.</p>
+          </div>
+          <span class="badge changed">전형요소 다름</span>
+        </div>
+        <div class="cut">
+          <h4>최근 공식 정시 컷 · 2026학년도</h4>
+          <p>어디가 물리천문학과 2026학년도 일반학생 전형은 모집인원 없음이다. 같은 해 자연생명계열 나군 일반학생은 최초 113명, 경쟁률 4.96:1, 충원 83명, 50% 714.84, 70% 713.53이다. 이 계열 컷은 물리천문학과만의 컷이 아니다.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><a href="aerospace-2028-admissions.html#sejong">대학 목록으로</a></p>
+    <p>출처: 각 대학 2027학년도 정시모집요강 또는 시행계획, 2028학년도 입학전형 시행계획, 2026학년도 공식 입시결과와 대입정보포털 어디가. 2027학년도 정시 실적은 아직 없다.</p>
+  </footer>
+  <script>
+    document.querySelectorAll("tr[data-target]").forEach((row) => {
+      const go = () => {
+        const target = document.getElementById(row.dataset.target);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      row.addEventListener("click", go);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          go();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
